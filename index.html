@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>厚黑学 · 趣味闯关版 | 李宗吾</title>
+<meta name="description" content="把李宗吾《厚黑学》变成可玩可笑的互动学习页：脸皮河马、心黑巧克力、六字真言轮盘、段位测试、情景模拟器，一次玩懂厚与黑。" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          brush: ['"Ma Shan Zheng"', 'cursive'],
+          fun: ['"ZCOOL KuaiLe"', 'sans-serif'],
+          serif: ['"Noto Serif SC"', 'serif'],
+        },
+        colors: {
+          ink: '#1f2433',
+          cream: '#fff8ec',
+          rose: '#ff6b8a',
+          gold: '#ffc94d',
+          mint: '#7be0b3',
+          sky:  '#7ec8ff',
+        },
+        boxShadow: {
+          pop: '0 10px 0 -2px rgba(0,0,0,.15), 0 18px 40px -12px rgba(0,0,0,.25)',
+        },
+        animation: {
+          'float-slow': 'floaty 6s ease-in-out infinite',
+          'wiggle': 'wiggle 0.6s ease-in-out infinite',
+          'pop-in': 'popin 0.45s cubic-bezier(.2,.9,.3,1.4) both',
+          'shine': 'shine 3s linear infinite',
+        },
+        keyframes: {
+          floaty: { '0%,100%': {transform:'translateY(0)'}, '50%': {transform:'translateY(-10px)'} },
+          wiggle: { '0%,100%': {transform:'rotate(-3deg)'}, '50%': {transform:'rotate(3deg)'} },
+          popin: { '0%': {transform:'scale(.6)',opacity:0}, '100%':{transform:'scale(1)',opacity:1} },
+          shine: { '0%':{backgroundPosition:'0% 50%'},'100%':{backgroundPosition:'200% 50%'} },
+        },
+      }
+    }
+  }
+</script>
+<style>
+  body{
+    font-family: "ZCOOL KuaiLe","Noto Serif SC",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #ffe7c2 0, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #ffd0d8 0, transparent 60%),
+      radial-gradient(700px 400px at 50% 110%, #d8f0ff 0, transparent 60%),
+      #fff8ec;
+    color:#1f2433;
+  }
+  html.dark body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #4a2a5e 0, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #2a3f6e 0, transparent 60%),
+      radial-gradient(700px 400px at 50% 110%, #1f4a4f 0, transparent 60%),
+      #161a2b;
+    color:#f5e9d6;
+  }
+  .grain::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35;
+    background-image:
+      radial-gradient(rgba(0,0,0,.06) 1px, transparent 1px),
+      radial-gradient(rgba(0,0,0,.04) 1px, transparent 1px);
+    background-size: 24px 24px, 17px 17px;
+    background-position: 0 0, 8px 8px;
+  }
+  html.dark .grain::before{
+    background-image:
+      radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+      radial-gradient(rgba(255,255,255,.03) 1px, transparent 1px);
+  }
+  .wave{
+    position:fixed; left:0; right:0; bottom:-2px; height:120px; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(60% 80% at 50% 100%, rgba(255,107,138,.18), transparent 60%);
+  }
+  /* flip card */
+  .flip{ perspective: 1200px; }
+  .flip-inner{ transition: transform .8s; transform-style: preserve-3d; position:relative; }
+  .flip:hover .flip-inner, .flip.is-flipped .flip-inner{ transform: rotateY(180deg); }
+  .flip-face{ backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .flip-back{ transform: rotateY(180deg); position:absolute; inset:0; }
+
+  /* sticker buttons */
+  .btn-pop{
+    transition: transform .15s ease, box-shadow .15s ease;
+    box-shadow: 0 6px 0 rgba(0,0,0,.15);
+  }
+  .btn-pop:hover{ transform: translateY(-2px) rotate(-1deg); }
+  .btn-pop:active{ transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+
+  /* tooltip */
+  .term{ position:relative; cursor:help; border-bottom: 2px dotted currentColor; }
+  .term .tip{
+    position:absolute; left:50%; bottom:130%; transform: translateX(-50%) scale(.9);
+    transform-origin: bottom center;
+    background:#1f2433; color:#fff8ec; padding:.55rem .8rem; border-radius:.75rem;
+    width: max-content; max-width: 260px; font-size:.8rem; line-height:1.35;
+    opacity:0; pointer-events:none; transition: all .2s; z-index:50;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  .term .tip::after{
+    content:""; position:absolute; left:50%; top:100%; transform:translateX(-50%);
+    border:6px solid transparent; border-top-color:#1f2433;
+  }
+  .term:hover .tip{ opacity:1; transform: translateX(-50%) scale(1); }
+
+  /* highlight nav */
+  .nav-link.active{
+    background: linear-gradient(135deg,#ff6b8a,#ffc94d);
+    color:#fff !important; box-shadow: 0 6px 18px rgba(255,107,138,.35);
+  }
+
+  /* shimmery title */
+  .shimmer{
+    background: linear-gradient(90deg,#ff6b8a,#ffc94d,#7be0b3,#7ec8ff,#ff6b8a);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 6s linear infinite;
+  }
+
+  /* roulette */
+  .wheel{ transition: transform 4s cubic-bezier(.15,.7,.1,1); }
+  .wheel-slice{
+    position:absolute; inset:0;
+    clip-path: polygon(50% 50%, 50% 0, 100% 0, 100% 50%);
+    transform-origin: 50% 50%;
+    display:flex; align-items:flex-start; justify-content:center;
+    font-family:"Ma Shan Zheng",cursive; font-size: 2rem; padding-top: 18px;
+    color:#1f2433;
+  }
+  /* progress ring */
+  .ring{ transform: rotate(-90deg); }
+  .ring circle{ transition: stroke-dashoffset .6s ease; }
+
+  /* shake when wrong */
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+  .shake{ animation: shake .35s; }
+
+  /* reveal */
+  .reveal{ opacity:0; transform: translateY(24px); transition: all .7s ease; }
+  .reveal.in{ opacity:1; transform: none; }
+
+  /* sidebar scrollbar prettify */
+  aside::-webkit-scrollbar{ width:6px } aside::-webkit-scrollbar-thumb{ background:#ffc94d; border-radius:6px }
+
+  /* hippo bouncing */
+  .hippo{ display:inline-block; }
+  .hippo:hover{ animation: wiggle .5s ease-in-out; }
+
+  /* cute card glass */
+  .glass{
+    background: rgba(255,255,255,.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.6);
+  }
+  html.dark .glass{
+    background: rgba(30,34,55,.7);
+    border-color: rgba(255,255,255,.08);
+  }
+
+  /* scenario buttons */
+  .choice{ transition: all .2s; }
+  .choice:hover{ transform: translateY(-3px) scale(1.02); }
+
+  /* canvas pendulum container */
+  #pendulumWrap{ background: linear-gradient(180deg, rgba(255,201,77,.15), rgba(126,200,255,.15)); }
+
+  /* dark text fix */
+  html.dark .glass, html.dark .nav-link{ color:#f5e9d6; }
+  html.dark .term .tip{ background:#fff8ec; color:#1f2433; }
+  html.dark .term .tip::after{ border-top-color:#fff8ec; }
+
+  /* easter egg */
+  .egg{
+    position:fixed; right:14px; bottom:14px; width:46px; height:46px;
+    border-radius:50%; background: linear-gradient(135deg,#ff6b8a,#ffc94d);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; box-shadow:0 8px 18px rgba(0,0,0,.2); z-index:60;
+  }
+  .egg:hover{ animation: wiggle .6s ease-in-out infinite; }
+</style>
+</head>
+<body class="grain relative">
+
+<!-- 顶部导航 -->
+<header class="sticky top-0 z-40 backdrop-blur bg-white/70 dark:bg-ink/70 border-b border-black/5 dark:border-white/10">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+    <button id="menuBtn" class="md:hidden text-2xl"><i class="fa-solid fa-bars"></i></button>
+    <a href="#top" class="flex items-center gap-2">
+      <span class="hippo text-3xl">🦛</span>
+      <span class="font-fun text-xl md:text-2xl shimmer font-bold">厚黑学 · 闯关版</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-1 ml-4 text-sm">
+      <a href="#overview"  class="nav-link px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10">速览</a>
+      <a href="#classic"   class="nav-link px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10">厚黑经</a>
+      <a href="#sixwords"  class="nav-link px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10">求官六字</a>
+      <a href="#办事二妙"   class="nav-link px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10">锯箭补锅</a>
+      <a href="#力学"       class="nav-link px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10">心理力学</a>
+      <a href="#test"      class="nav-link px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10">段位测试</a>
+      <a href="#sim"       class="nav-link px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10">情景模拟</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-2">
+      <button id="darkBtn" class="btn-pop bg-gold text-ink font-bold px-3 py-1.5 rounded-full text-sm">
+        <i class="fa-solid fa-moon"></i><span class="ml-1 hidden sm:inline">夜读</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 左侧浮动目录(桌面) -->
+<aside class="hidden lg:flex flex-col gap-2 fixed top-28 left-4 z-30 max-h-[70vh] overflow-auto pr-2">
+  <a href="#overview" class="nav-link text-xs px-3 py-2 rounded-full bg-white/70 dark:bg-white/10 shadow">① 速览</a>
+  <a href="#classic"  class="nav-link text-xs px-3 py-2 rounded-full bg-white/70 dark:bg-white/10 shadow">② 厚黑经</a>
+  <a href="#sixwords" class="nav-link text-xs px-3 py-2 rounded-full bg-white/70 dark:bg-white/10 shadow">③ 六字真言</a>
+  <a href="#办事二妙"  class="nav-link text-xs px-3 py-2 rounded-full bg-white/70 dark:bg-white/10 shadow">④ 锯箭补锅</a>
+  <a href="#力学"      class="nav-link text-xs px-3 py-2 rounded-full bg-white/70 dark:bg-white/10 shadow">⑤ 心理力学</a>
+  <a href="#test"     class="nav-link text-xs px-3 py-2 rounded-full bg-white/70 dark:bg-white/10 shadow">⑥ 段位测试</a>
+  <a href="#sim"      class="nav-link text-xs px-3 py-2 rounded-full bg-white/70 dark:bg-white/10 shadow">⑦ 模拟器</a>
+</aside>
+
+<!-- 移动端抽屉菜单 -->
+<div id="mobileMenu" class="md:hidden fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/40" onclick="toggleMenu(false)"></div>
+  <div class="absolute top-0 left-0 bottom-0 w-64 bg-cream dark:bg-ink p-5 shadow-2xl">
+    <div class="font-fun text-xl mb-4">📜 章节传送门</div>
+    <div class="flex flex-col gap-2 text-sm">
+      <a class="nav-link px-3 py-2 rounded-lg bg-black/5 dark:bg-white/10" href="#overview" onclick="toggleMenu(false)">① 速览</a>
+      <a class="nav-link px-3 py-2 rounded-lg bg-black/5 dark:bg-white/10" href="#classic" onclick="toggleMenu(false)">② 厚黑经</a>
+      <a class="nav-link px-3 py-2 rounded-lg bg-black/5 dark:bg-white/10" href="#sixwords" onclick="toggleMenu(false)">③ 六字真言</a>
+      <a class="nav-link px-3 py-2 rounded-lg bg-black/5 dark:bg-white/10" href="#办事二妙" onclick="toggleMenu(false)">④ 锯箭补锅</a>
+      <a class="nav-link px-3 py-2 rounded-lg bg-black/5 dark:bg-white/10" href="#力学" onclick="toggleMenu(false)">⑤ 心理力学</a>
+      <a class="nav-link px-3 py-2 rounded-lg bg-black/5 dark:bg-white/10" href="#test" onclick="toggleMenu(false)">⑥ 段位测试</a>
+      <a class="nav-link px-3 py-2 rounded-lg bg-black/5 dark:bg-white/10" href="#sim" onclick="toggleMenu(false)">⑦ 模拟器</a>
+    </div>
+  </div>
+</div>
+
+<main id="top" class="relative z-10 max-w-6xl mx-auto px-4 lg:pl-24 py-10">
+
+  <!-- HERO -->
+  <section class="reveal text-center pt-6 pb-12">
+    <div class="text-7xl md:text-8xl animate-float-slow">🦛<span class="text-5xl md:text-6xl align-top">＋</span>🍫</div>
+    <h1 class="font-brush text-5xl md:text-7xl mt-2">
+      <span class="shimmer">厚 · 黑 · 学</span>
+    </h1>
+    <p class="mt-3 font-fun text-lg md:text-xl">
+      民国怪才 <b>李宗吾</b> 的「<span class="term">人性观察日记<span class="tip">冷知识：李宗吾自称"厚黑教主"，门徒都是被骂醒的</span></span>」
+    </p>
+    <p class="mt-1 text-sm opacity-70">不是教你坏，是让你看穿别人的「装」</p>
+
+    <div class="mt-6 flex items-center justify-center gap-3 flex-wrap">
+      <a href="#overview" class="btn-pop bg-rose text-white font-bold px-5 py-3 rounded-2xl">🚀 我要开练</a>
+      <a href="#test" class="btn-pop bg-gold text-ink font-bold px-5 py-3 rounded-2xl">🎯 直接测段位</a>
+      <button onclick="confettiBurst()" class="btn-pop bg-mint text-ink font-bold px-5 py-3 rounded-2xl">🎉 撒花预热</button>
+    </div>
+  </section>
+
+  <!-- 一、速览 -->
+  <section id="overview" class="reveal mb-20">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-3xl">🧭</span>
+      <h2 class="font-fun text-3xl md:text-4xl">一、厚黑学速览：30秒看懂</h2>
+    </div>
+
+    <div class="glass rounded-3xl p-6 md:p-8 shadow-pop">
+      <div class="font-brush text-3xl md:text-4xl text-center leading-tight">
+        厚黑学 ＝ <span class="text-rose">情绪脸皮厚度</span> × <span class="text-ink dark:text-cream">决策心黑的果决力</span>
+      </div>
+      <p class="text-center mt-3 opacity-80">
+        翻译：<b>不被骂哭</b> 的钝感力 + <b>关键时刻敢拍板</b> 的执行力。<br/>
+        李宗吾说："古之为英雄豪杰者，不过面厚心黑而已。"
+      </p>
+
+      <!-- 三层境界翻转卡 -->
+      <h3 class="font-fun text-2xl mt-8 mb-4">🥋 三层境界（点卡片翻面）</h3>
+      <div class="grid md:grid-cols-3 gap-5">
+        <!-- 第一层 -->
+        <div class="flip h-64 cursor-pointer" onclick="this.classList.toggle('is-flipped')">
+          <div class="flip-inner h-full">
+            <div class="flip-face h-full rounded-2xl shadow-pop p-5 bg-gradient-to-br from-rose to-gold text-white flex flex-col justify-between">
+              <div class="text-4xl">🧱</div>
+              <div>
+                <div class="font-fun text-2xl">第一层：厚如城墙，黑如煤炭</div>
+                <div class="text-sm opacity-90 mt-1">"厚而硬，黑而亮"</div>
+              </div>
+              <div class="text-xs opacity-80">▶ 点我看人话</div>
+            </div>
+            <div class="flip-back rounded-2xl shadow-pop p-5 bg-white text-ink flex flex-col justify-between">
+              <div class="text-3xl">🧱➡️🦛</div>
+              <p class="text-sm leading-relaxed">
+                <b>菜鸟级。</b> 脸皮厚得能挡子弹，心黑得肉眼可见。<br/>
+                现实例子：<i>面试被刷十次还能笑着发第十一封简历，老板让加班直接答"嗯，没问题"，回头照样划水摸鱼。</i>
+              </p>
+              <div class="text-xs opacity-60">— 缺点：太明显，容易被挂朋友圈</div>
+            </div>
+          </div>
+        </div>
+        <!-- 第二层 -->
+        <div class="flip h-64 cursor-pointer" onclick="this.classList.toggle('is-flipped')">
+          <div class="flip-inner h-full">
+            <div class="flip-face h-full rounded-2xl shadow-pop p-5 bg-gradient-to-br from-sky to-mint text-ink flex flex-col justify-between">
+              <div class="text-4xl">🪞</div>
+              <div>
+                <div class="font-fun text-2xl">第二层：厚而硬，黑而亮</div>
+                <div class="text-sm opacity-80 mt-1">"愈骂愈光，愈打愈厚"</div>
+              </div>
+              <div class="text-xs opacity-70">▶ 点我看人话</div>
+            </div>
+            <div class="flip-back rounded-2xl shadow-pop p-5 bg-white text-ink flex flex-col justify-between">
+              <div class="text-3xl">🪞✨</div>
+              <p class="text-sm leading-relaxed">
+                <b>进阶级。</b> 别人骂你，你心里默念"<b>谢谢指教</b>"，回头继续做自己的事。<br/>
+                <i>例：领导甩锅给你，你笑着接了，转身把锅熬成功劳汤端回去。</i>
+              </p>
+              <div class="text-xs opacity-60">— 关键词：钝感力 + 长期主义</div>
+            </div>
+          </div>
+        </div>
+        <!-- 第三层 -->
+        <div class="flip h-64 cursor-pointer" onclick="this.classList.toggle('is-flipped')">
+          <div class="flip-inner h-full">
+            <div class="flip-face h-full rounded-2xl shadow-pop p-5 bg-gradient-to-br from-ink to-rose text-white flex flex-col justify-between">
+              <div class="text-4xl">👻</div>
+              <div>
+                <div class="font-fun text-2xl">第三层：厚而无形，黑而无色</div>
+                <div class="text-sm opacity-90 mt-1">"于无声处听惊雷"</div>
+              </div>
+              <div class="text-xs opacity-80">▶ 点我看人话</div>
+            </div>
+            <div class="flip-back rounded-2xl shadow-pop p-5 bg-white text-ink flex flex-col justify-between">
+              <div class="text-3xl">👻🌬️</div>
+              <p class="text-sm leading-relaxed">
+                <b>宗师级。</b> 没人觉得你脸皮厚，也没人觉得你心黑，你却把事情都办成了。<br/>
+                <i>例：刘备哭哭啼啼一辈子，赢了三分天下；曹操"宁我负人"嘴上说，实际还要装哭祭奠。</i>
+              </p>
+              <div class="text-xs opacity-60">— 至高境界：让人觉得你是好人</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 现代解读 -->
+      <div class="grid md:grid-cols-3 gap-4 mt-8">
+        <div class="rounded-2xl bg-rose/10 p-4 border border-rose/30">
+          <div class="text-2xl">🛡️</div>
+          <div class="font-fun text-xl mt-1">钝感力</div>
+          <p class="text-sm opacity-80">差评、白眼、PUA 都从你脸上滑下去——像水滴在荷叶上。</p>
+        </div>
+        <div class="rounded-2xl bg-gold/20 p-4 border border-gold/40">
+          <div class="text-2xl">🎯</div>
+          <div class="font-fun text-xl mt-1">目标执着</div>
+          <p class="text-sm opacity-80">心里只有一件事，其它都是噪音；不是冷血，是聚焦。</p>
+        </div>
+        <div class="rounded-2xl bg-mint/20 p-4 border border-mint/40">
+          <div class="text-2xl">⚡</div>
+          <div class="font-fun text-xl mt-1">敢拍板</div>
+          <p class="text-sm opacity-80">关键时刻不当老好人，该裁就裁、该断就断、该认怂就认怂。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 二、厚黑经 -->
+  <section id="classic" class="reveal mb-20">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-3xl">📜</span>
+      <h2 class="font-fun text-3xl md:text-4xl">二、厚黑经：开宗明义这一段</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="glass rounded-3xl p-6 shadow-pop">
+        <div class="text-xs uppercase tracking-widest opacity-60">古文原文</div>
+        <p class="font-serif text-lg md:text-xl leading-loose mt-2">
+          "<span class="term">不薄谓之厚<span class="tip">"薄"指薄情寡义？错！这里指脸皮薄、容易被骂哭</span></span>，<span class="term">不白谓之黑<span class="tip">"白"=干净的好名声；"黑"=不在乎名声、敢做实事</span></span>。<br/>
+          厚者，无形无色，至厚无表；<br/>
+          黑者，无声无臭，至黑无影。<br/>
+          惟厚惟黑，方为英雄。"
+        </p>
+        <p class="text-xs opacity-60 mt-2">— 李宗吾《厚黑学·厚黑经》</p>
+      </div>
+
+      <div class="glass rounded-3xl p-6 shadow-pop">
+        <div class="text-xs uppercase tracking-widest opacity-60">大白话翻译 🗣️</div>
+        <ul class="mt-2 space-y-3 text-base leading-relaxed">
+          <li>😎 <b>"不薄谓之厚"</b> ＝ 脸皮不薄就叫厚。<br/><span class="opacity-80">别人骂你你笑嘻嘻，这就叫脸皮厚。</span></li>
+          <li>🖤 <b>"不白谓之黑"</b> ＝ 不在乎好名声就叫黑。<br/><span class="opacity-80">该出手时不含糊，这就叫心不软。</span></li>
+          <li>👻 <b>至高境界</b> ＝ 厚到摸不着边，黑到看不见影。<br/><span class="opacity-80">表面老好人，背地里事都办了，没人看出端倪。</span></li>
+        </ul>
+        <button class="mt-4 btn-pop bg-rose text-white px-4 py-2 rounded-xl text-sm" onclick="randomJoke('classicJoke')">✨ 给我讲个段子版</button>
+        <div id="classicJoke" class="mt-3 text-sm bg-gold/20 rounded-xl p-3 hidden"></div>
+      </div>
+    </div>
+
+    <!-- 文字小漫画 -->
+    <div class="glass rounded-3xl p-6 shadow-pop mt-6">
+      <div class="font-fun text-xl mb-3">🎬 一格小剧场</div>
+      <div class="grid md:grid-cols-3 gap-4 text-center">
+        <div class="bg-cream dark:bg-white/5 rounded-2xl p-4">
+          <div class="text-5xl">🦛</div>
+          <p class="text-sm mt-2"><b>同事："你方案太烂！"</b><br/>河马：「嗯嗯，您说得对，那您来改？」</p>
+        </div>
+        <div class="bg-cream dark:bg-white/5 rounded-2xl p-4">
+          <div class="text-5xl">🍫</div>
+          <p class="text-sm mt-2"><b>领导："这事谁做？"</b><br/>巧克力默默举手：「我来。」<br/>(KPI：+1)</p>
+        </div>
+        <div class="bg-cream dark:bg-white/5 rounded-2xl p-4">
+          <div class="text-5xl">🦛🍫</div>
+          <p class="text-sm mt-2"><b>厚黑合体！</b><br/>挨骂不哭、抢活不让，半年后升职。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三、六字真言 -->
+  <section id="sixwords" class="reveal mb-20">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-3xl">🎰</span>
+      <h2 class="font-fun text-3xl md:text-4xl">三、求官六字真言：空贡冲捧恐送</h2>
+    </div>
+    <p class="opacity-80 mb-4">李宗吾把官场升迁拆成六个字。我们把它翻译成 <b>现代职场短剧</b>。</p>
+
+    <div class="grid md:grid-cols-3 gap-4" id="sixCards"></div>
+
+    <!-- 轮盘 -->
+    <div class="glass rounded-3xl p-6 shadow-pop mt-8">
+      <div class="font-fun text-2xl mb-3">🎡 六字真言轮盘</div>
+      <p class="text-sm opacity-80 mb-4">点一下，命运给你随机派一个字 → 再给你一条今日小贴士。</p>
+      <div class="flex flex-col md:flex-row items-center gap-6">
+        <div class="relative w-64 h-64">
+          <div id="wheel" class="wheel relative w-full h-full rounded-full shadow-pop overflow-hidden"
+               style="background: conic-gradient(#ff6b8a 0 60deg,#ffc94d 60deg 120deg,#7be0b3 120deg 180deg,#7ec8ff 180deg 240deg,#c79bff 240deg 300deg,#ff9f6b 300deg 360deg);">
+          </div>
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 text-3xl">🔻</div>
+          <div class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white dark:bg-ink shadow-inner flex items-center justify-center font-fun text-xl">GO</div>
+        </div>
+        <div class="flex-1">
+          <button id="spinBtn" class="btn-pop bg-rose text-white font-fun text-lg px-6 py-3 rounded-2xl">🎲 转一下</button>
+          <div id="wheelResult" class="mt-4 hidden">
+            <div class="text-5xl font-brush" id="wheelChar">空</div>
+            <div class="font-fun text-xl mt-1" id="wheelName">空</div>
+            <p class="mt-1 text-sm opacity-80" id="wheelTip"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四、锯箭&补锅 -->
+  <section id="办事二妙" class="reveal mb-20">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-3xl">🛠️</span>
+      <h2 class="font-fun text-3xl md:text-4xl">四、办事二妙法：锯箭 vs 补锅</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="glass rounded-3xl p-6 shadow-pop">
+        <div class="text-4xl">🏹✂️</div>
+        <h3 class="font-fun text-2xl mt-2">锯箭法</h3>
+        <p class="text-sm opacity-80 mt-1"><b>原文意思：</b>有人中箭找外科医生，医生只把露在外面的箭杆锯掉，里面的箭头说"那是内科的事"。</p>
+        <p class="text-sm mt-2">🗣️ <b>白话：</b> 责任只担自己那一段，剩下的甩给别的部门、上级、命运。<br/>
+        <i>"这不是我们组负责，麻烦您找产品。"</i></p>
+        <p class="text-xs opacity-60 mt-2">关键词：边界感、不背锅、官僚自保</p>
+      </div>
+      <div class="glass rounded-3xl p-6 shadow-pop">
+        <div class="text-4xl">🍳🔨</div>
+        <h3 class="font-fun text-2xl mt-2">补锅法</h3>
+        <p class="text-sm opacity-80 mt-1"><b>原文意思：</b>补锅匠故意把小裂缝再敲大一点，再补好，让主人觉得"幸亏请了你"。</p>
+        <p class="text-sm mt-2">🗣️ <b>白话：</b> 把小问题先放大，再"力挽狂澜"，让别人觉得你救了世界。<br/>
+        <i>"这个 bug 我熬夜两晚才修好…"（其实昨天才埋的）</i></p>
+        <p class="text-xs opacity-60 mt-2">关键词：制造价值、表演型救场</p>
+      </div>
+    </div>
+
+    <!-- 情景选择游戏 -->
+    <div class="glass rounded-3xl p-6 shadow-pop mt-6">
+      <div class="font-fun text-2xl mb-3">🎮 你会选哪种？</div>
+      <div id="dilemma" class="space-y-4"></div>
+    </div>
+  </section>
+
+  <!-- 五、心理与力学 -->
+  <section id="力学" class="reveal mb-20">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-3xl">🧲</span>
+      <h2 class="font-fun text-3xl md:text-4xl">五、心理与力学：人心如抛物线</h2>
+    </div>
+    <div class="glass rounded-3xl p-6 shadow-pop">
+      <p class="leading-relaxed">
+        李宗吾后期写《<b>厚黑原理</b>》（又名《心理与力学》），脑洞极大：他认为
+        <span class="term">人心活动遵循力学规律<span class="tip">他真的画了公式：心理学 ≈ 牛顿力学第二定律的人性版</span></span>，
+        像钟摆、像抛物线，可以预判。<br/>
+        <b>大白话：</b> 利己是常态，人会朝"对自己最有利"的方向运动，懂这一点，你就能预测他下一步。
+      </p>
+      <div id="pendulumWrap" class="mt-5 rounded-2xl border border-black/5 dark:border-white/10 overflow-hidden">
+        <canvas id="pendulum" class="w-full" height="280"></canvas>
+      </div>
+      <div class="text-xs opacity-70 mt-2">▲ 摆球轨迹：把"利益"放左边、"道德"放右边，绝大多数人会在两边来回摆，最终落在中间偏利益那一侧。</div>
+    </div>
+  </section>
+
+  <!-- 六、段位测试 -->
+  <section id="test" class="reveal mb-20">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-3xl">🏆</span>
+      <h2 class="font-fun text-3xl md:text-4xl">六、厚黑段位测试（5 题）</h2>
+    </div>
+    <div class="glass rounded-3xl p-6 shadow-pop">
+      <div class="flex items-center gap-4 mb-4">
+        <svg class="ring" width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" stroke="#eee" stroke-width="6" fill="none"/>
+          <circle id="ringFg" cx="32" cy="32" r="28" stroke="#ff6b8a" stroke-width="6" fill="none"
+                  stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="font-fun text-xl"><span id="qIdx">1</span> / 5</div>
+          <div class="text-sm opacity-70">每选一项有搞笑解析</div>
+        </div>
+      </div>
+      <div id="quiz"></div>
+      <div id="quizResult" class="hidden mt-6 text-center">
+        <div class="text-6xl" id="rankEmoji">🦛</div>
+        <div class="font-fun text-3xl mt-2" id="rankTitle">脸皮青铜</div>
+        <p class="opacity-80 mt-1" id="rankDesc"></p>
+        <button class="btn-pop bg-rose text-white font-bold px-5 py-2 rounded-xl mt-4" onclick="restartQuiz()">🔁 再来一次</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 七、情景模拟器 -->
+  <section id="sim" class="reveal mb-20">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="text-3xl">🎭</span>
+      <h2 class="font-fun text-3xl md:text-4xl">七、情景模拟器：当你遇到…</h2>
+    </div>
+    <div class="glass rounded-3xl p-6 shadow-pop">
+      <div class="flex gap-2 flex-wrap mb-4" id="simTabs"></div>
+      <div id="simBody"></div>
+    </div>
+  </section>
+
+  <footer class="reveal text-center text-xs opacity-60 py-10">
+    <p>本页趣味改编自 <b>李宗吾《厚黑学》</b>。原著意在反讽"道貌岸然"，读懂之后请用于<b>识人保身</b>而非作恶 🙏</p>
+    <p class="mt-1">© 趣味闯关版 · made with 🦛 + 🍫</p>
+  </footer>
+</main>
+
+<!-- 隐藏彩蛋 -->
+<div class="egg" title="点我有惊喜" onclick="easterEgg()"><i class="fa-solid fa-egg"></i></div>
+<div class="wave"></div>
+
+<script>
+/* ============== 数据 ============== */
+const SIX = [
+  { c:'空', icon:'🌪️', name:'空（清空时间）', color:'from-rose to-gold',
+    story:'面试季：把无效饭局、游戏 App、不重要群聊全部静音卸载，只留刷题和八股。',
+    tip:'空就像追女神之前删掉手机里所有游戏 — 不是没有，而是腾出位置。' },
+  { c:'贡', icon:'🎁', name:'贡（送好处）', color:'from-gold to-mint',
+    story:'同事电脑卡了，你顺手帮装个清理工具；下次他评审你的方案，多说两句好话。',
+    tip:'贡就是"我先付出 5 块小恩，期待你日后欠我 50 块大情"的活期理财。' },
+  { c:'冲', icon:'💨', name:'冲（吹一吹）', color:'from-mint to-sky',
+    story:'公司茶水间不动声色地说："最近这事多亏 X 总指点。"风声三天到 X 总耳朵里。',
+    tip:'冲就是把自己 PR 成微风，让对的人闻到对的味道。' },
+  { c:'捧', icon:'🌟', name:'捧（捧上天）', color:'from-sky to-[#c79bff]',
+    story:'领导讲了句普通话，你点头："您这角度，我做了 3 年第一次有人这么讲。"',
+    tip:'捧不是拍马屁，是<b>把对方放到他自己最想站的位置</b>。' },
+  { c:'恐', icon:'⚠️', name:'恐（吓一吓）', color:'from-[#c79bff] to-[#ff9f6b]',
+    story:'谈合作时不动声色提一句："其实 A 厂也找过我们，但我更看好你们。"',
+    tip:'恐不是威胁，是让对方<b>自己脑补出风险</b>，然后自己说服自己。' },
+  { c:'送', icon:'🎀', name:'送（最后一击）', color:'from-[#ff9f6b] to-rose',
+    story:'前面五字铺垫到位，临门一脚送上一份"无关紧要"的小礼品 — 表诚意、留印象。',
+    tip:'送是把所有铺垫一次性结账，金额不大，记忆点拉满。' }
+];
+
+const DILEMMAS = [
+  { q:'用户提的 Bug 跨了三个团队，你刚接手项目就被 @了。',
+    saw:{label:'锯箭：回复"这部分由 XX 组负责，我转给他们"', good:false,
+      tip:'😂 你保住了今晚的觉，但下次老板想到要"靠谱的人"——不会想起你。'},
+    pot:{label:'补锅：先说"我来盯到底"，再悄悄推动三方修复', good:true,
+      tip:'🎉 你成了项目里那个"啥事都靠他"的关键人物，年终奖+1。'}},
+  { q:'你写的代码线上炸了，但其实是产品需求改了 3 次没同步。',
+    saw:{label:'锯箭：甩出聊天记录证明"不是我的错"', good:false,
+      tip:'😬 你赢了道理，但失去了产品的合作意愿。下次他给你挖更大的坑。'},
+    pot:{label:'补锅：默默连夜修好，第二天复盘时再"轻描淡写"提需求变更', good:true,
+      tip:'👏 你既救了火又秀了肌肉，需求方也欠你一个人情。'}},
+  { q:'同事拿你的方案去汇报，老板夸了他。',
+    saw:{label:'锯箭：当场拆穿"那是我做的"', good:false,
+      tip:'🥲 你赢了一次，输了整个江湖。其他人会怕跟你合作。'},
+    pot:{label:'补锅：会后单独找老板："X 哥讲得真好，我把里面 3 个细节再补一下。"', good:true,
+      tip:'😎 老板秒懂作者是你，X 哥也欠你人情。这就叫"厚而无形"。'}}
+];
+
+const QUIZ = [
+  { q:'第 1 题：聚餐时领导说了个老掉牙的笑话，全场冷场。你？',
+    options:[
+      {t:'装作没听见，低头吃菜', s:1, fb:'青铜操作：场子更冷了，领导记住你了（不是好事）。'},
+      {t:'勉强笑两声"哈哈"', s:2, fb:'白银及格：但毫无新意，留不住印象。'},
+      {t:'立刻接梗："这梗放抖音能爆！"再小声点评一下笑点', s:3, fb:'王者：把冷场变成你和领导的二人世界。捧得高级。'},
+    ]},
+  { q:'第 2 题：项目延期，老板要找人背锅。',
+    options:[
+      {t:'立刻把锅推给上游', s:1, fb:'锯箭典型——但锅太烫，会烫到自己手。'},
+      {t:'主动揽下"是我没排好工期"', s:2, fb:'诚恳但有点亏。建议加点补锅成分。'},
+      {t:'承担小责任 + 给出已落地的修复计划', s:3, fb:'厚黑结合：锅接得漂亮，方案也立住人设。'},
+    ]},
+  { q:'第 3 题：陌生客户在群里阴阳怪气，质疑你的专业能力。',
+    options:[
+      {t:'对线到底，证明自己', s:1, fb:'你赢了嘴，输了单。脸皮还薄。'},
+      {t:'冷处理，私聊解决', s:3, fb:'厚而无形——把火灭在群外，体面。'},
+      {t:'反讽回去，气死他', s:1, fb:'爽了一秒，老板第二天把你叫去办公室。'},
+    ]},
+  { q:'第 4 题：你想跳槽，但当前公司刚给你升职。',
+    options:[
+      {t:'立刻提离职，拒绝升职', s:2, fb:'坦荡但浪费筹码。建议拿了再走。'},
+      {t:'笑纳升职，慢慢面试，骑驴找马', s:3, fb:'空 + 送：充分利用过渡期，最大化收益。'},
+      {t:'告诉同事自己想跳槽，征求意见', s:1, fb:'话还没说出口，HR 已经知道了。'},
+    ]},
+  { q:'第 5 题：朋友借钱，3 万，说"下个月就还"。',
+    options:[
+      {t:'借！朋友嘛', s:1, fb:'你脸皮太薄。三个月后，朋友和钱一起消失。'},
+      {t:'不借，编个"我也紧张"的理由', s:3, fb:'厚黑老练：留情面、留钱包，双保险。'},
+      {t:'借一半，剩下一半推给"我老婆管账"', s:2, fb:'锯箭法 + 甩锅给家人，半厚半黑。'},
+    ]}
+];
+
+const SIM = [
+  { tag:'领导抢功', q:'季度报告，你做了 80%，领导汇报时几乎没提你。',
+    options:[
+      {t:'会后发邮件抄送大老板，列出贡献清单', g:false, fb:'踩坑：你是对的，但你也是"会打小报告的下属"。'},
+      {t:'下次会议主动汇报数据，让大老板看见你', g:true,  fb:'大师：用事实说话，不打小报告，反而显得领导抢功。'},
+      {t:'忍着，反正他迟早暴露', g:false, fb:'青铜：忍三年，他升你被裁。'}
+    ]},
+  { tag:'同事甩锅', q:'同事把延期甩到你头上，但群里的截图能证明是他卡的。',
+    options:[
+      {t:'当场把截图丢群里', g:false, fb:'踩坑：你赢了真相，输了关系。下次没人愿意配合你。'},
+      {t:'私聊他："这次我先认了，下次记得提前同步哈"', g:true, fb:'大师：他知道你手上有牌，反而以后乖乖的。'},
+      {t:'去找老板诉苦', g:false, fb:'青铜：老板眼中你成了"爱告状的人"。'}
+    ]},
+  { tag:'被压价', q:'客户压你方案的价格，说"别家更便宜"。',
+    options:[
+      {t:'立刻让步 20%', g:false, fb:'踩坑：他下次再压 20%。'},
+      {t:'笑着说"那您可以选别家，我们一直是这个价"，再补一句"但您要的稳定 only here"', g:true, fb:'大师："恐"+"捧"组合拳，价值感拉满。'},
+      {t:'直接拉黑', g:false, fb:'青铜：脾气大于本事，老板会哭。'}
+    ]}
+];
+
+const JOKES = {
+  classicJoke: [
+    '所谓厚黑，就是<b>河马的脸皮</b> + <b>巧克力的内心</b>：被踩不痛，融化别人。',
+    '"不薄谓之厚" = 你妈骂你，你笑嘻嘻；"不白谓之黑" = 你不是清白，是清楚。',
+    '《厚黑经》翻译成 Z 世代版：<b>"无所谓 + 我无敌 + 别 emo"</b>。',
+    '李宗吾的精髓：<b>能被骂、敢动手、还要看起来像好人</b>——三件套缺一不可。'
+  ]
+};
+
+/* ============== 渲染 ============== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+// 六字卡片
+$('#sixCards').innerHTML = SIX.map((s,i)=>`
+  <div class="rounded-3xl shadow-pop p-5 bg-gradient-to-br ${s.color} text-white relative overflow-hidden">
+    <div class="absolute -right-4 -top-4 text-7xl opacity-30 font-brush">${s.c}</div>
+    <div class="text-3xl">${s.icon}</div>
+    <div class="font-fun text-xl mt-1">${s.name}</div>
+    <p class="text-sm leading-relaxed mt-2 opacity-95"><b>职场短剧：</b>${s.story}</p>
+    <button class="btn-pop bg-white/90 text-ink text-xs font-bold px-3 py-1.5 rounded-full mt-3"
+      onclick="this.nextElementSibling.classList.toggle('hidden')">✨ 段子版</button>
+    <div class="hidden mt-2 text-xs bg-black/20 rounded-lg p-2">${s.tip}</div>
+  </div>
+`).join('');
+
+// 锯箭/补锅 抉择
+$('#dilemma').innerHTML = DILEMMAS.map((d,i)=>`
+  <div class="rounded-2xl bg-white/70 dark:bg-white/5 p-4 border border-black/5 dark:border-white/10">
+    <div class="font-fun mb-2">📌 情景 ${i+1}：${d.q}</div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <button class="choice text-left p-3 rounded-xl bg-rose/10 border border-rose/30 hover:bg-rose/20"
+        onclick="showFb(this,'${i}','saw')">🏹✂️ ${d.saw.label}</button>
+      <button class="choice text-left p-3 rounded-xl bg-mint/20 border border-mint/40 hover:bg-mint/30"
+        onclick="showFb(this,'${i}','pot')">🍳🔨 ${d.pot.label}</button>
+    </div>
+    <div id="fb${i}" class="hidden mt-3 text-sm rounded-xl p-3"></div>
+  </div>
+`).join('');
+
+function showFb(btn, i, key){
+  const d = DILEMMAS[i][key];
+  const box = document.getElementById('fb'+i);
+  box.classList.remove('hidden','bg-mint/20','bg-rose/10');
+  box.classList.add(d.good?'bg-mint/20':'bg-rose/10','animate-pop-in');
+  box.innerHTML = `<b>${d.good?'🎉 大师级处理':'⚠️ 踩坑现场'}：</b> ${d.tip}`;
+  confettiBurst(d.good?20:6);
+}
+
+/* ============== 轮盘 ============== */
+let spinning=false, spinAngle=0;
+$('#spinBtn').onclick = ()=>{
+  if(spinning) return;
+  spinning=true;
+  const target = Math.floor(Math.random()*6);
+  const sliceCenter = target*60 + 30;     // 0..360 顺时针
+  const finalAngle = 360*5 + (360 - sliceCenter); // 让指针(顶部)对齐 slice 中心
+  spinAngle = finalAngle;
+  $('#wheel').style.transform = `rotate(${finalAngle}deg)`;
+  setTimeout(()=>{
+    const s = SIX[target];
+    $('#wheelChar').textContent = s.c;
+    $('#wheelName').textContent = s.name;
+    $('#wheelTip').innerHTML  = '🪄 今日小贴士：'+s.tip;
+    $('#wheelResult').classList.remove('hidden');
+    $('#wheelResult').classList.add('animate-pop-in');
+    spinning=false;
+  }, 4100);
+};
+
+/* ============== 摆球 ============== */
+(()=>{
+  const c = document.getElementById('pendulum');
+  const ctx = c.getContext('2d');
+  function resize(){ c.width = c.parentElement.clientWidth; }
+  resize(); window.addEventListener('resize', resize);
+  let t=0;
+  function loop(){
+    t += 0.02;
+    ctx.clearRect(0,0,c.width,c.height);
+    const cx = c.width/2, cy = 30;
+    // 标签
+    ctx.font = '14px ZCOOL KuaiLe, sans-serif';
+    ctx.fillStyle = getCss('--ink-fg') || '#1f2433';
+    ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#f5e9d6' : '#1f2433';
+    ctx.fillText('💰 利益', 12, c.height-12);
+    ctx.fillText('🪶 道德', c.width-72, c.height-12);
+    // 抛物线轨迹
+    ctx.strokeStyle = 'rgba(255,107,138,.4)';
+    ctx.beginPath();
+    for(let x=0;x<=c.width;x++){
+      const nx = (x/c.width)*2-1;
+      const y = c.height-40 - (1-nx*nx)*150;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    // 摆杆
+    const a = Math.sin(t)*0.9; // -0.9 .. 0.9
+    const len = 200;
+    const px = cx + Math.sin(a)*len;
+    const py = cy + Math.cos(a)*len;
+    ctx.strokeStyle = '#1f2433';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.stroke();
+    // 球
+    const grd = ctx.createRadialGradient(px-6,py-6,2,px,py,22);
+    grd.addColorStop(0,'#fff'); grd.addColorStop(1,'#ff6b8a');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(px,py,18,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#1f2433';
+    ctx.font='14px ZCOOL KuaiLe';
+    ctx.textAlign='center';
+    ctx.fillText('🦛', px, py+5);
+    ctx.textAlign='start';
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+function getCss(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+/* ============== Quiz ============== */
+let qi=0, score=0;
+function renderQuiz(){
+  if(qi>=QUIZ.length){ return finishQuiz(); }
+  $('#qIdx').textContent = qi+1;
+  const total = QUIZ.length;
+  const ring = $('#ringFg');
+  const C = 175.9;
+  ring.setAttribute('stroke-dashoffset', C - C*(qi/total));
+  const Q = QUIZ[qi];
+  $('#quiz').innerHTML = `
+    <div class="font-fun text-lg md:text-xl mb-3">${Q.q}</div>
+    <div class="grid gap-3">
+      ${Q.options.map((o,oi)=>`
+        <button class="choice text-left p-3 rounded-xl bg-white/70 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:bg-gold/20"
+          onclick="answer(${oi})">${String.fromCharCode(65+oi)}. ${o.t}</button>`).join('')}
+    </div>
+    <div id="qFb" class="hidden mt-4 rounded-xl p-3 bg-gold/20 text-sm"></div>
+  `;
+}
+function answer(oi){
+  const Q = QUIZ[qi];
+  const o = Q.options[oi];
+  score += o.s;
+  const fb = $('#qFb');
+  fb.classList.remove('hidden');
+  fb.innerHTML = `<b>${o.s===3?'🏆 王者':o.s===2?'🥈 进阶':'🪨 还需修炼'}：</b> ${o.fb}`;
+  fb.classList.add('animate-pop-in');
+  $$('#quiz button').forEach(b=>b.disabled=true);
+  setTimeout(()=>{ qi++; renderQuiz(); }, 1500);
+}
+function finishQuiz(){
+  $('#quiz').classList.add('hidden');
+  $('#quizResult').classList.remove('hidden');
+  let title='脸皮青铜', emoji='🦛', desc='起步阶段，先练"被骂不哭"。';
+  if(score>=13){ title='心黑王者'; emoji='👑'; desc='厚而无形，黑而无色。建议低调，避免引人侧目。'; }
+  else if(score>=10){ title='厚黑大师'; emoji='🎓'; desc='已得真传，已能左右逢源。'; }
+  else if(score>=7){ title='白银学徒'; emoji='🥈'; desc='方向对了，差点火候。多看几遍六字真言。'; }
+  $('#rankEmoji').textContent = emoji;
+  $('#rankTitle').textContent = title;
+  $('#rankDesc').textContent = `得分 ${score}/15 · ${desc}`;
+  confettiBurst(40);
+  // ring full
+  $('#ringFg').setAttribute('stroke-dashoffset', 0);
+}
+function restartQuiz(){
+  qi=0; score=0;
+  $('#quiz').classList.remove('hidden');
+  $('#quizResult').classList.add('hidden');
+  renderQuiz();
+}
+renderQuiz();
+
+/* ============== 模拟器 ============== */
+let simIdx = 0;
+function renderSim(){
+  $('#simTabs').innerHTML = SIM.map((s,i)=>`
+    <button class="btn-pop px-4 py-2 rounded-full text-sm font-bold ${i===simIdx?'bg-rose text-white':'bg-white/70 dark:bg-white/10'}"
+      onclick="simIdx=${i};renderSim()">${s.tag}</button>`).join('');
+  const s = SIM[simIdx];
+  $('#simBody').innerHTML = `
+    <div class="font-fun text-lg mb-3">📍 场景：${s.q}</div>
+    <div class="grid gap-3">
+      ${s.options.map((o,i)=>`
+        <button class="choice text-left p-3 rounded-xl bg-white/70 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:bg-gold/20"
+          onclick="simPick(${i})">${String.fromCharCode(65+i)}. ${o.t}</button>`).join('')}
+    </div>
+    <div id="simFb" class="hidden mt-3 rounded-xl p-3 text-sm"></div>
+  `;
+}
+function simPick(i){
+  const s = SIM[simIdx], o = s.options[i];
+  const fb = $('#simFb');
+  fb.classList.remove('hidden','bg-mint/20','bg-rose/10');
+  fb.classList.add(o.g?'bg-mint/20':'bg-rose/10','animate-pop-in');
+  fb.innerHTML = `<b>${o.g?'🎯 大师级处理':'💥 踩坑现场'}：</b> ${o.fb}`;
+  confettiBurst(o.g?25:6);
+  if(!o.g){ fb.classList.add('shake'); setTimeout(()=>fb.classList.remove('shake'),400); }
+}
+renderSim();
+
+/* ============== 段子 ============== */
+function randomJoke(boxId){
+  const box = document.getElementById(boxId);
+  const arr = JOKES[boxId] || JOKES.classicJoke;
+  const idx = Math.floor(Math.random()*arr.length);
+  box.classList.remove('hidden');
+  box.classList.remove('animate-pop-in'); void box.offsetWidth; box.classList.add('animate-pop-in');
+  box.innerHTML = '🤡 ' + arr[idx];
+}
+
+/* ============== 撒花 ============== */
+function confettiBurst(n=30){
+  const colors = ['#ff6b8a','#ffc94d','#7be0b3','#7ec8ff','#c79bff'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.style.cssText = `position:fixed;left:${50+(Math.random()-0.5)*30}%;top:${20+Math.random()*40}%;width:10px;height:10px;background:${colors[i%5]};z-index:80;border-radius:2px;pointer-events:none;transition:transform 1.2s ease, opacity 1.2s ease;transform:translate(0,0) rotate(0deg);`;
+    document.body.appendChild(d);
+    requestAnimationFrame(()=>{
+      const x = (Math.random()-0.5)*600, y = 200+Math.random()*400, r = Math.random()*720;
+      d.style.transform = `translate(${x}px,${y}px) rotate(${r}deg)`;
+      d.style.opacity = 0;
+    });
+    setTimeout(()=>d.remove(), 1300);
+  }
+}
+
+/* ============== 暗色 / 菜单 / 滚动高亮 ============== */
+$('#darkBtn').onclick = ()=>{
+  document.documentElement.classList.toggle('dark');
+  localStorage.setItem('hh-dark', document.documentElement.classList.contains('dark')?'1':'0');
+};
+if(localStorage.getItem('hh-dark')==='1') document.documentElement.classList.add('dark');
+
+function toggleMenu(open){
+  $('#mobileMenu').classList.toggle('hidden', !open);
+}
+$('#menuBtn').onclick = ()=>toggleMenu(true);
+
+const sections = ['overview','classic','sixwords','办事二妙','力学','test','sim'];
+const navLinks = $$('.nav-link');
+function highlight(){
+  let cur = sections[0];
+  for(const id of sections){
+    const el = document.getElementById(id);
+    if(!el) continue;
+    if(el.getBoundingClientRect().top - 120 <= 0) cur = id;
+  }
+  navLinks.forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('href')==='#'+cur);
+  });
+}
+window.addEventListener('scroll', highlight); highlight();
+
+/* reveal on scroll */
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:.15});
+$$('.reveal').forEach(el=>io.observe(el));
+
+/* 彩蛋 */
+let eggClicks = 0;
+function easterEgg(){
+  eggClicks++;
+  const msgs = [
+    '🥚 隐藏冷知识①：李宗吾自封"厚黑教主"，但他自己据说脸皮其实很薄，被人骂还会写文章反驳。',
+    '🥚 冷知识②：他原本写《厚黑学》是为了讽刺当时的官场，结果一不小心成了畅销读物。',
+    '🥚 冷知识③：他还写过《厚黑丛话》《厚黑原理》，算是这套理论的"扩展包"。',
+    '🥚 冷知识④：现代心理学的"钝感力"概念，跟厚黑学的"厚"几乎是双胞胎。',
+    '🎉 你居然点了 5 次！你绝对是有耐心的厚黑潜力股。'
+  ];
+  const m = msgs[Math.min(eggClicks-1, msgs.length-1)];
+  showToast(m);
+  confettiBurst(15);
+}
+function showToast(html){
+  const t = document.createElement('div');
+  t.className = 'fixed left-1/2 -translate-x-1/2 bottom-20 bg-ink text-cream px-5 py-3 rounded-2xl shadow-pop z-[70] max-w-[90%] text-sm animate-pop-in';
+  t.innerHTML = html;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition='all .5s'; t.style.opacity=0; t.style.transform='translateX(-50%) translateY(20px)'; }, 3500);
+  setTimeout(()=>t.remove(), 4200);
+}
+
+/* Konami easter egg */
+let buf = '';
+document.addEventListener('keydown', e=>{
+  buf = (buf + e.key.toLowerCase()).slice(-4);
+  if(buf==='hhxx'){
+    showToast('🦛 你解锁了"厚黑模式"：所有按钮抖动 5 秒！');
+    document.querySelectorAll('.btn-pop').forEach(b=>b.classList.add('animate-wiggle'));
+    setTimeout(()=>document.querySelectorAll('.btn-pop').forEach(b=>b.classList.remove('animate-wiggle')),5000);
+  }
+});
+</script>
+</body>
+</html>
